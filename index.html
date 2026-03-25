@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>YGT Testing — AI Exam Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c27;
+    --border: #2a2a3d;
+    --accent: #7c6bff;
+    --accent2: #ff6b9d;
+    --accent3: #6bffcc;
+    --text: #f0f0ff;
+    --text2: #9090b0;
+    --text3: #5a5a7a;
+    --success: #4ade80;
+    --error: #f87171;
+    --warning: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grain */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100vh; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; padding: 24px 20px 40px; animation: fadeUp 0.4s ease; }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── HOME SCREEN ── */
+  .home-header {
+    padding: 48px 0 32px;
+    text-align: center;
+  }
+
+  .logo-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 24px rgba(124, 107, 255, 0.4);
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .home-headline {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+
+  .home-headline em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .home-sub {
+    color: var(--text2);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 300px;
+    margin: 0 auto 40px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+
+  .stat-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .stat-chip strong { color: var(--text); font-weight: 600; }
+
+  /* Exam grid */
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 16px;
+  }
+
+  .exam-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .exam-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .exam-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .exam-card:hover, .exam-card.selected {
+    border-color: var(--accent);
+    background: var(--surface2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(124, 107, 255, 0.15);
+  }
+
+  .exam-card:hover::before, .exam-card.selected::before { opacity: 1; }
+
+  .exam-icon { font-size: 24px; margin-bottom: 10px; display: block; }
+
+  .exam-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .exam-tag {
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 400;
+  }
+
+  .exam-card.selected .exam-tag { color: var(--accent); }
+
+  .start-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #5b4de8);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 18px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 24px rgba(124, 107, 255, 0.35);
+    letter-spacing: 0.3px;
+  }
+
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(124, 107, 255, 0.5); }
+  .start-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── LOADING SCREEN ── */
+  #loadingScreen {
+    display: none;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    padding: 40px;
+    text-align: center;
+  }
+
+  #loadingScreen.active { display: flex; }
+
+  .loader-ring {
+    width: 60px; height: 60px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loader-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .loader-sub { font-size: 14px; color: var(--text2); }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0 24px;
+  }
+
+  .quiz-back {
+    width: 36px; height: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.15s;
+    color: var(--text2);
+  }
+
+  .quiz-back:hover { border-color: var(--accent); color: var(--accent); }
+
+  .quiz-meta { text-align: right; }
+
+  .quiz-exam-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .quiz-progress-text { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .q-number {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(124, 107, 255, 0.1);
+  }
+
+  .option-btn.correct {
+    border-color: var(--success);
+    background: rgba(74, 222, 128, 0.08);
+    color: var(--success);
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--error);
+    background: rgba(248, 113, 113, 0.08);
+    color: var(--error);
+  }
+
+  .option-btn.dimmed {
+    opacity: 0.35;
+  }
+
+  .option-letter {
+    min-width: 26px; height: 26px;
+    background: var(--surface2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.15s;
+  }
+
+  .option-btn.selected .option-letter { background: var(--accent); color: white; }
+  .option-btn.correct .option-letter { background: var(--success); color: #0a0a0f; }
+  .option-btn.incorrect .option-letter { background: var(--error); color: white; }
+
+  .explanation-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    display: none;
+  }
+
+  .explanation-box.show { display: block; animation: fadeUp 0.3s ease; }
+  .explanation-box strong { color: var(--accent); font-weight: 600; }
+
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn.primary {
+    background: linear-gradient(135deg, var(--accent), #5b4de8);
+    color: white;
+    box-shadow: 0 4px 16px rgba(124, 107, 255, 0.3);
+  }
+
+  .nav-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124, 107, 255, 0.4); }
+  .nav-btn.primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  .nav-btn.secondary {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+  }
+
+  /* ── RESULTS SCREEN ── */
+  .results-hero {
+    text-align: center;
+    padding: 40px 0 32px;
+  }
+
+  .score-ring {
+    width: 120px; height: 120px;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .score-denom { font-size: 13px; color: var(--text3); font-weight: 400; }
+
+  .results-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .results-sub { color: var(--text2); font-size: 15px; }
+
+  .results-breakdown {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-label { color: var(--text2); }
+  .breakdown-value { font-weight: 600; font-family: 'Syne', sans-serif; font-size: 15px; }
+  .breakdown-value.green { color: var(--success); }
+  .breakdown-value.red { color: var(--error); }
+  .breakdown-value.accent { color: var(--accent); }
+
+  .results-actions { display: flex; flex-direction: column; gap: 12px; }
+
+  .action-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+  }
+
+  .action-btn.primary {
+    background: linear-gradient(135deg, var(--accent), #5b4de8);
+    color: white;
+    box-shadow: 0 4px 20px rgba(124, 107, 255, 0.35);
+  }
+
+  .action-btn.primary:hover { transform: translateY(-2px); }
+
+  .action-btn.outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+  }
+
+  /* Streak badge */
+  .streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    color: var(--warning);
+    border-radius: 50px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+
+  /* Error state */
+  .error-box {
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    color: var(--error);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HOME SCREEN -->
+  <div id="homeScreen" class="screen active">
+    <div class="home-header">
+      <div class="logo-mark">
+        <div class="logo-icon">🎯</div>
+        <div class="logo-text">YGT <span>Testing</span></div>
+      </div>
+      <h1 class="home-headline">Pass your cert.<br><em>First time.</em></h1>
+      <p class="home-sub">AI-generated practice questions for every major IT certification. Fresh questions every session.</p>
+      <div class="stats-row">
+        <div class="stat-chip" id="streakChip">🔥 <strong id="streakNum">0</strong> day streak</div>
+        <div class="stat-chip">⚡ <strong>AI-powered</strong></div>
+      </div>
+    </div>
+
+    <div class="section-label">Choose your exam</div>
+    <div class="exam-grid" id="examGrid">
+      <div class="exam-card" data-exam="CompTIA A+" data-level="Foundational">
+        <span class="exam-icon">🖥️</span>
+        <div class="exam-name">CompTIA A+</div>
+        <div class="exam-tag">Foundational</div>
+      </div>
+      <div class="exam-card" data-exam="CompTIA Network+" data-level="Foundational">
+        <span class="exam-icon">🌐</span>
+        <div class="exam-name">CompTIA Network+</div>
+        <div class="exam-tag">Foundational</div>
+      </div>
+      <div class="exam-card" data-exam="CompTIA Security+" data-level="Intermediate">
+        <span class="exam-icon">🔐</span>
+        <div class="exam-name">CompTIA Security+</div>
+        <div class="exam-tag">Intermediate</div>
+      </div>
+      <div class="exam-card" data-exam="CompTIA CySA+" data-level="Intermediate">
+        <span class="exam-icon">🛡️</span>
+        <div class="exam-name">CompTIA CySA+</div>
+        <div class="exam-tag">Intermediate</div>
+      </div>
+      <div class="exam-card" data-exam="CompTIA Tech+" data-level="Foundational">
+        <span class="exam-icon">⚙️</span>
+        <div class="exam-name">CompTIA Tech+</div>
+        <div class="exam-tag">Foundational</div>
+      </div>
+      <div class="exam-card" data-exam="AWS Cloud Practitioner" data-level="Foundational">
+        <span class="exam-icon">☁️</span>
+        <div class="exam-name">AWS Cloud Practitioner</div>
+        <div class="exam-tag">Foundational</div>
+      </div>
+      <div class="exam-card" data-exam="Microsoft AZ-900" data-level="Foundational">
+        <span class="exam-icon">🪟</span>
+        <div class="exam-name">Microsoft AZ-900</div>
+        <div class="exam-tag">Foundational</div>
+      </div>
+      <div class="exam-card" data-exam="Microsoft AB-900" data-level="Foundational">
+        <span class="exam-icon">🤖</span>
+        <div class="exam-name">Microsoft AB-900</div>
+        <div class="exam-tag">Copilot & AI</div>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn" disabled>Select an exam to begin</button>
+    <div id="homeError" class="error-box" style="display:none"></div>
+  </div>
+
+  <!-- LOADING SCREEN -->
+  <div id="loadingScreen">
+    <div class="loader-ring"></div>
+    <div class="loader-text">Generating your quiz</div>
+    <div class="loader-sub" id="loadingSub">Crafting 5 questions…</div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="screen">
+    <div class="quiz-topbar">
+      <div class="quiz-back" id="quizBack">←</div>
+      <div class="quiz-meta">
+        <div class="quiz-exam-name" id="quizExamLabel"></div>
+        <div class="quiz-progress-text" id="quizProgressText"></div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="nav-row">
+      <button class="nav-btn secondary" id="prevBtn" style="display:none">← Prev</button>
+      <button class="nav-btn primary" id="nextBtn" disabled>Submit Answer</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultsScreen" class="screen">
+    <div class="results-hero">
+      <div class="score-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#2a2a3d" stroke-width="8"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="url(#scoreGrad)" stroke-width="8"
+            stroke-linecap="round" id="scoreArc" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+          <defs>
+            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7c6bff"/>
+              <stop offset="100%" stop-color="#ff6b9d"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="score-ring-text">
+          <div class="score-number" id="scoreNumber">0</div>
+          <div class="score-denom">out of 5</div>
+        </div>
+      </div>
+      <h2 class="results-title" id="resultsTitle">Well done!</h2>
+      <p class="results-sub" id="resultsSub"></p>
+    </div>
+
+    <div class="streak-badge" id="streakBadge">🔥 <span id="streakBadgeText">1 day streak</span></div>
+
+    <div class="results-breakdown">
+      <div class="breakdown-row">
+        <span class="breakdown-label">Correct answers</span>
+        <span class="breakdown-value green" id="correctCount">0</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-label">Incorrect answers</span>
+        <span class="breakdown-value red" id="incorrectCount">0</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-label">Score</span>
+        <span class="breakdown-value accent" id="scorePct">0%</span>
+      </div>
+    </div>
+
+    <div class="results-actions">
+      <button class="action-btn primary" id="retryBtn">Try Another Quiz →</button>
+      <button class="action-btn outline" id="homeBtn">← Change Exam</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API_KEY = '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';
+
+let selectedExam = null;
+let selectedLevel = null;
+let questions = [];
+let currentQ = 0;
+let userAnswers = {};
+let submitted = {};
+
+// ── STREAK ──
+function getStreak() {
+  try {
+    const s = parseInt(localStorage.getItem('ygt_streak') || '0');
+    return isNaN(s) ? 0 : s;
+  } catch { return 0; }
+}
+
+function updateStreak() {
+  try {
+    const today = new Date().toDateString();
+    const last = localStorage.getItem('ygt_last');
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    const prev = getStreak();
+    const newStreak = last === yesterday ? prev + 1 : last === today ? prev : 1;
+    localStorage.setItem('ygt_streak', newStreak);
+    localStorage.setItem('ygt_last', today);
+    return newStreak;
+  } catch { return 1; }
+}
+
+// Init streak display
+document.getElementById('streakNum').textContent = getStreak();
+
+// ── EXAM SELECTION ──
+document.querySelectorAll('.exam-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.exam-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedExam = card.dataset.exam;
+    selectedLevel = card.dataset.level;
+    const btn = document.getElementById('startBtn');
+    btn.disabled = false;
+    btn.textContent = `Start ${selectedExam} Quiz →`;
+  });
+});
+
+// ── SHOW/HIDE SCREENS ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('loadingScreen').classList.remove('active');
+  if (id === 'loading') {
+    document.getElementById('loadingScreen').classList.add('active');
+  } else {
+    document.getElementById(id).classList.add('active');
+  }
+  window.scrollTo(0, 0);
+}
+
+// ── GENERATE QUESTIONS ──
+async function generateQuestions(exam, level) {
+  showScreen('loading');
+  document.getElementById('loadingSub').textContent = `Crafting 5 ${exam} questions…`;
+
+  const prompt = `You are an expert ${exam} exam question generator. Generate exactly 5 multiple-choice questions for a ${level} level student.
+
+Make questions realistic exam difficulty — test applied knowledge, not just definitions. Each question must have 4 options (A, B, C, D) with only one correct answer.
+
+Respond ONLY with valid JSON, no markdown, no explanation:
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "Full question text?",
+      "options": {"A": "Option A", "B": "Option B", "C": "Option C", "D": "Option D"},
+      "correct": "A",
+      "explanation": "Why A is correct and why the other options are wrong."
+    }
+  ]
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    const data = await res.json();
+    const text = data.content.map(b => b.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    return parsed.questions;
+  } catch (e) {
+    console.error(e);
+    throw e;
+  }
+}
+
+// ── START QUIZ ──
+document.getElementById('startBtn').addEventListener('click', async () => {
+  if (!selectedExam) return;
+  document.getElementById('homeError').style.display = 'none';
+  try {
+    questions = await generateQuestions(selectedExam, selectedLevel);
+    currentQ = 0;
+    userAnswers = {};
+    submitted = {};
+    renderQuiz();
+    showScreen('quizScreen');
+  } catch (e) {
+    const err = document.getElementById('homeError');
+    err.style.display = 'block';
+    err.textContent = 'Failed to generate questions. Please check your connection and try again.';
+    showScreen('homeScreen');
+  }
+});
+
+// ── RENDER QUIZ ──
+function renderQuiz() {
+  const q = questions[currentQ];
+  const total = questions.length;
+
+  document.getElementById('quizExamLabel').textContent = selectedExam;
+  document.getElementById('quizProgressText').textContent = `Question ${currentQ + 1} of ${total}`;
+  document.getElementById('progressFill').style.width = `${((currentQ + 1) / total) * 100}%`;
+
+  const isSubmitted = submitted[q.id];
+  const userAns = userAnswers[q.id];
+
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = `
+    <div class="question-card" style="animation: fadeUp 0.3s ease">
+      <div class="q-number">Question ${currentQ + 1}</div>
+      <div class="q-text">${q.question}</div>
+    </div>
+    <div class="options-list">
+      ${Object.entries(q.options).map(([key, val]) => {
+        let cls = 'option-btn';
+        if (isSubmitted) {
+          if (key === q.correct) cls += ' correct';
+          else if (key === userAns && key !== q.correct) cls += ' incorrect';
+          else cls += ' dimmed';
+        } else if (key === userAns) {
+          cls += ' selected';
+        }
+        return `<button class="${cls}" data-key="${key}" ${isSubmitted ? 'disabled' : ''}>
+          <span class="option-letter">${key}</span>
+          <span>${val}</span>
+        </button>`;
+      }).join('')}
+    </div>
+    <div class="explanation-box ${isSubmitted ? 'show' : ''}" id="explBox">
+      <strong>💡 Explanation:</strong> ${q.explanation}
+    </div>
+  `;
+
+  // Option click handlers
+  container.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (submitted[q.id]) return;
+      userAnswers[q.id] = btn.dataset.key;
+      document.getElementById('nextBtn').disabled = false;
+      container.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+
+  // Nav buttons
+  const nextBtn = document.getElementById('nextBtn');
+  const prevBtn = document.getElementById('prevBtn');
+
+  prevBtn.style.display = currentQ > 0 ? 'block' : 'none';
+  nextBtn.disabled = !userAnswers[q.id] && !isSubmitted;
+
+  if (isSubmitted) {
+    nextBtn.textContent = currentQ === total - 1 ? 'See Results →' : 'Next Question →';
+    nextBtn.disabled = false;
+  } else {
+    nextBtn.textContent = 'Submit Answer';
+  }
+}
+
+// ── NEXT BUTTON ──
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const q = questions[currentQ];
+
+  if (!submitted[q.id]) {
+    // Submit this answer
+    submitted[q.id] = true;
+    renderQuiz();
+    return;
+  }
+
+  if (currentQ === questions.length - 1) {
+    showResults();
+  } else {
+    currentQ++;
+    renderQuiz();
+  }
+});
+
+// ── PREV BUTTON ──
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (currentQ > 0) { currentQ--; renderQuiz(); }
+});
+
+// ── BACK BUTTON ──
+document.getElementById('quizBack').addEventListener('click', () => {
+  if (confirm('Go back to exam selection? Your progress will be lost.')) {
+    showScreen('homeScreen');
+  }
+});
+
+// ── SHOW RESULTS ──
+function showResults() {
+  let correct = 0;
+  questions.forEach(q => { if (userAnswers[q.id] === q.correct) correct++; });
+  const total = questions.length;
+  const pct = Math.round((correct / total) * 100);
+
+  document.getElementById('scoreNumber').textContent = correct;
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('incorrectCount').textContent = total - correct;
+  document.getElementById('scorePct').textContent = pct + '%';
+
+  // Animate ring
+  const circumference = 326.7;
+  const offset = circumference - (correct / total) * circumference;
+  setTimeout(() => {
+    document.getElementById('scoreArc').style.transition = 'stroke-dashoffset 1s ease';
+    document.getElementById('scoreArc').style.strokeDashoffset = offset;
+  }, 300);
+
+  // Title & message
+  const titles = ['Keep Going! 💪', 'Good Start! 📚', 'Getting There! 📈', 'Great Work! ✅', 'Excellent! 🎯', 'Perfect Score! 🏆'];
+  const subs = [
+    'Review the explanations and try again.',
+    'You\'re building a solid foundation.',
+    'Over halfway — keep pushing!',
+    'Strong performance on ' + selectedExam + '.',
+    'Outstanding — nearly there!',
+    'Flawless. You\'re exam ready!'
+  ];
+  document.getElementById('resultsTitle').textContent = titles[correct];
+  document.getElementById('resultsSub').textContent = subs[correct];
+
+  // Streak
+  const streak = updateStreak();
+  document.getElementById('streakNum').textContent = streak;
+  document.getElementById('streakBadgeText').textContent = `${streak} day streak`;
+
+  showScreen('resultsScreen');
+}
+
+// ── RETRY & HOME BUTTONS ──
+document.getElementById('retryBtn').addEventListener('click', async () => {
+  try {
+    questions = await generateQuestions(selectedExam, selectedLevel);
+    currentQ = 0;
+    userAnswers = {};
+    submitted = {};
+    renderQuiz();
+    showScreen('quizScreen');
+  } catch {
+    showScreen('homeScreen');
+  }
+});
+
+document.getElementById('homeBtn').addEventListener('click', () => {
+  showScreen('homeScreen');
+});
+</script>
+</body>
+</html>
